@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grafos em Redes Sociais — Explicação</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --text: #e8edf4;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent2: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f1419 100%);
+      padding: 3rem 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      color: var(--accent);
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 1rem;
+      color: var(--orange);
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    p { margin-bottom: 0.75rem; color: var(--text); }
+
+    ul, ol {
+      margin: 0.5rem 0 1rem 1.25rem;
+      color: var(--muted);
+    }
+
+    li { margin-bottom: 0.35rem; }
+    li strong { color: var(--text); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+    }
+
+    .card h3 { margin-top: 0; }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag.green { background: var(--accent2); }
+    .tag.orange { background: var(--orange); color: #111; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface2);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    td { color: var(--muted); }
+    tr:hover td { color: var(--text); }
+
+    .figure {
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .figure img {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .figure figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .graph-explain {
+      text-align: left;
+      margin-top: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      background: var(--surface2);
+      border-radius: 10px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .graph-explain h4 {
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .graph-explain ul {
+      margin-bottom: 0;
+    }
+
+    .graph-explain li {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .graph-explain .legenda-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-right: 1rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .graph-explain .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    code {
+      background: var(--surface2);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: #7dd3fc;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 600px) {
+      .compare { grid-template-columns: 1fr; }
+    }
+
+    .compare div {
+      background: var(--surface2);
+      padding: 1rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .compare div:last-child { border-left-color: var(--accent2); }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .highlight {
+      background: var(--surface2);
+      border-left: 4px solid var(--orange);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Uso de Grafos na Análise de Redes Sociais</h1>
+    <p>Identificação de influenciadores e simulação de propagação de informação com BFS, PageRank e NetworkX.</p>
+  </header>
+
+  <main>
+
+    <section>
+      <h2>Objetivo do trabalho</h2>
+      <ul>
+        <li>Modelar uma <strong>rede social</strong> com 10 usuários usando teoria dos grafos</li>
+        <li>Identificar os <strong>usuários mais influentes</strong> (PageRank e centralidade)</li>
+        <li>Simular a <strong>propagação de informação</strong> com o algoritmo <strong>BFS</strong></li>
+        <li>Implementar em <strong>Python</strong> com NetworkX e Matplotlib</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Tipo de grafo utilizado</h2>
+      <p>O modelo adotado é um <strong>dígrafo ponderado</strong> — formalmente <strong>G = (V, E)</strong>:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag">Direcionado</span>
+          <p>As arestas têm sentido: <em>A segue B</em> não implica que B siga A. Representa relações assimétricas de redes sociais.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">Ponderado</span>
+          <p>Cada aresta tem um <strong>peso de 1 a 10</strong>, representando a força da interação (curtidas, comentários, compartilhamentos).</p>
+        </div>
+      </div>
+
+      <table>
+        <tr><th>Conceito</th><th>Na rede social</th></tr>
+        <tr><td>Vértices (V)</td><td>Usuários: Ana, Bruno, Carla, Diego, Elisa, Felipe, Gabriela, Hugo, Iris, João</td></tr>
+        <tr><td>Arestas (E)</td><td>Relações de seguir (18 conexões direcionadas)</td></tr>
+        <tr><td>Pesos</td><td>Intensidade da interação (1 a 10)</td></tr>
+        <tr><td>Representação</td><td>Lista de adjacência (NetworkX)</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>As duas figuras — qual a diferença?</h2>
+
+      <div class="compare">
+        <div>
+          <strong>Figura 1 — Grafo completo</strong>
+          <p style="margin-top:0.5rem;font-size:0.9rem;color:var(--muted)">Toda a estrutura da rede. Mostra quem segue quem e os pesos.</p>
+        </div>
+        <div>
+          <strong>Figura 2 — Árvore BFS</strong>
+          <p style="margin-top:0.5rem;font-size:0.9rem;color:var(--muted)">Como a informação se espalha a partir de Carla, em camadas.</p>
+        </div>
+      </div>
+
+      <table>
+        <tr><th></th><th>Figura 1</th><th>Figura 2</th></tr>
+        <tr><td>Tipo</td><td>Dígrafo completo</td><td>Árvore BFS (arborescência)</td></tr>
+        <tr><td>Algoritmo</td><td>Nenhum — é o modelo</td><td>BFS (Busca em Largura)</td></tr>
+        <tr><td>Arestas</td><td>Todas (18)</td><td>Só as da propagação</td></tr>
+        <tr><td>Pergunta</td><td>Como a rede é?</td><td>Como a informação se espalha?</td></tr>
+      </table>
+
+      <figure class="figure">
+        <img src="grafo_1_rede_completa.png" alt="Grafo completo da rede social">
+        <figcaption>Figura 1 — Rede completa (dígrafo ponderado)</figcaption>
+
+        <div class="graph-explain">
+          <h4>O que está acontecendo neste grafo?</h4>
+          <p>Este é o <strong>grafo completo</strong> da rede social: a estrutura fixa de relações entre os 10 usuários. Ele mostra <em>quem segue quem</em>, não a ordem em que uma informação se espalha.</p>
+
+          <h4>Elementos da figura</h4>
+          <ul>
+            <li><strong>Bolinhas (nós):</strong> cada uma representa um <strong>usuário</strong> da rede (Ana, Bruno, Carla…).</li>
+            <li><strong>Setas:</strong> indicam a direção do “seguir”. Ex.: seta de Ana → Carla significa que <strong>Ana segue Carla</strong>.</li>
+            <li><strong>Números nas setas (1 a 10):</strong> são os <strong>pesos</strong> — intensidade da interação (curtidas, comentários, compartilhamentos). Quanto maior o número, mais forte a ligação.</li>
+            <li><strong>Espessura das linhas:</strong> setas mais grossas correspondem a <strong>pesos maiores</strong>.</li>
+          </ul>
+
+          <h4>Cores dos usuários</h4>
+          <p>
+            <span class="legenda-item"><span class="dot" style="background:#f39e0b"></span> <strong>Laranja</strong> — Carla (origem da simulação BFS)</span>
+            <span class="legenda-item"><span class="dot" style="background:#e74c3c"></span> <strong>Vermelho</strong> — Elisa (maior PageRank / principal influenciadora)</span>
+            <span class="legenda-item"><span class="dot" style="background:#3498db"></span> <strong>Azul</strong> — demais usuários</span>
+          </p>
+
+          <h4>Exemplo de leitura</h4>
+          <p>Se você vê <strong>Carla → Elisa</strong> com o número <strong>8</strong>, Carla segue Elisa com peso 8 de interação. Se também existe <strong>Diego → Carla</strong> com peso 9, Diego segue Carla — mas isso <em>não</em> aparece necessariamente como seta de Carla para Diego (relação assimétrica).</p>
+        </div>
+      </figure>
+
+      <figure class="figure">
+        <img src="grafo_2_propagacao_bfs.png" alt="Árvore de propagação BFS">
+        <figcaption>Figura 2 — Propagação BFS a partir de Carla</figcaption>
+
+        <div class="graph-explain">
+          <h4>O que está acontecendo neste grafo?</h4>
+          <p>Este não é a rede inteira de novo. É a <strong>árvore de propagação</strong> gerada pelo algoritmo <strong>BFS</strong>, simulando o que ocorre quando <strong>Carla publica uma informação</strong> (post, notícia, vídeo).</p>
+
+          <h4>Elementos da figura</h4>
+          <ul>
+            <li><strong>Organização em camadas:</strong> usuários no mesmo nível horizontal recebem a informação no <strong>mesmo salto</strong> de distância a partir de Carla.</li>
+            <li><strong>Rótulos à esquerda (Origem, Nível 1, 2…):</strong> indicam quantos <strong>saltos</strong> a informação percorreu até aquele grupo.</li>
+            <li><strong>Setas:</strong> mostram o <strong>caminho da propagação</strong> — por onde a informação “passou” pela primeira vez para chegar a cada pessoa.</li>
+            <li><strong>Sem números nas setas:</strong> neste gráfico o foco é a <strong>distância e a ordem</strong> de alcance, não o peso da interação.</li>
+          </ul>
+
+          <h4>Cores</h4>
+          <p>
+            <span class="legenda-item"><span class="dot" style="background:#f39e0b"></span> <strong>Laranja</strong> — Carla (quem publicou / origem)</span>
+            <span class="legenda-item"><span class="dot" style="background:#2ecc71"></span> <strong>Verde</strong> — usuários que receberam a informação nos níveis seguintes</span>
+          </p>
+
+          <h4>Leitura nível a nível</h4>
+          <ul>
+            <li><strong>Origem:</strong> Carla publica.</li>
+            <li><strong>Nível 1:</strong> Elisa e Felipe (quem Carla segue diretamente).</li>
+            <li><strong>Nível 2:</strong> Gabriela, João, Iris e Ana.</li>
+            <li><strong>Nível 3:</strong> Hugo e Bruno.</li>
+            <li><strong>Nível 4:</strong> Diego — último usuário alcançado, a 4 saltos de Carla.</li>
+          </ul>
+
+          <p><strong>Importante:</strong> há menos setas que no Gráfico 1 porque aqui só aparecem as conexões usadas na <strong>primeira vez</strong> que cada usuário é alcançado. Caminhos alternativos da rede completa não entram nesta árvore.</p>
+        </div>
+      </figure>
+    </section>
+
+    <section>
+      <h2>BFS — Busca em Largura</h2>
+      <span class="tag orange">Para que serve?</span>
+      <p>Simular a <strong>propagação de informação</strong>: quando Carla publica algo, a informação chega primeiro aos seguidores diretos, depois aos seguidores deles, e assim por diante.</p>
+
+      <h3>Como funciona</h3>
+      <ol>
+        <li>Começa no vértice <strong>origem</strong> (Carla)</li>
+        <li>Usa uma <strong>fila (FIFO)</strong> — primeiro a entrar, primeiro a sair</li>
+        <li>Visita os vizinhos <strong>camada por camada</strong> (nível 0, 1, 2…)</li>
+        <li>Cada nível = um <strong>salto</strong> da informação</li>
+      </ol>
+
+      <h3>Resultados (origem: Carla)</h3>
+      <table>
+        <tr><th>Nível</th><th>Usuários alcançados</th></tr>
+        <tr><td>0 — Origem</td><td>Carla</td></tr>
+        <tr><td>1 salto</td><td>Elisa, Felipe</td></tr>
+        <tr><td>2 saltos</td><td>Gabriela, João, Iris, Ana</td></tr>
+        <tr><td>3 saltos</td><td>Hugo, Bruno</td></tr>
+        <tr><td>4 saltos</td><td>Diego</td></tr>
+      </table>
+
+      <div class="highlight">
+        <strong>Conclusão BFS:</strong> todos os 10 usuários são alcançados em no máximo <strong>4 saltos</strong>. Carla atua como ponto eficiente de disseminação.
+      </div>
+    </section>
+
+    <section>
+      <h2>PageRank e centralidade</h2>
+      <p>Para identificar <strong>influenciadores</strong>, o trabalho usa três métricas:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Grau de entrada (ponderado)</h3>
+          <p>Soma dos pesos das conexões que <em>chegam</em> ao usuário. Carla tem o maior (25).</p>
+        </div>
+        <div class="card">
+          <h3>Betweenness</h3>
+          <p>Mede quem é <strong>ponte</strong> entre outros. Carla (0,319) e João (0,287) são articuladores.</p>
+        </div>
+        <div class="card">
+          <h3>PageRank</h3>
+          <p>Importância considerando <strong>quem</strong> segue cada um, não só quantos. Biblioteca: <code>nx.pagerank()</code>.</p>
+        </div>
+      </div>
+
+      <h3>Ranking por PageRank</h3>
+      <table>
+        <tr><th>Usuário</th><th>PageRank</th><th>Observação</th></tr>
+        <tr><td>Elisa</td><td>0,1658</td><td>Maior influenciador</td></tr>
+        <tr><td>João</td><td>0,1650</td><td>2º lugar</td></tr>
+        <tr><td>Carla</td><td>0,1329</td><td>Maior grau de entrada, mas 3º no PageRank</td></tr>
+      </table>
+
+      <div class="highlight">
+        A influência <strong>não se reduz ao número de seguidores</strong>. Elisa é a principal influenciadora porque é seguida por usuários que também têm boa posição na rede.
+      </div>
+    </section>
+
+    <section>
+      <h2>Bibliotecas utilizadas</h2>
+      <table>
+        <tr><th>Biblioteca</th><th>Função no projeto</th></tr>
+        <tr><td><strong>NetworkX</strong></td><td>Criar o dígrafo, BFS, PageRank, betweenness, matriz de adjacência</td></tr>
+        <tr><td><strong>Matplotlib</strong></td><td>Gerar as duas figuras (PNG)</td></tr>
+        <tr><td><strong>collections.deque</strong></td><td>Fila FIFO usada na implementação manual do BFS</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Conclusão</h2>
+      <ul>
+        <li>Grafos permitem <strong>modelar</strong> relações complexas em redes sociais</li>
+        <li>O <strong>grafo completo</strong> mostra a estrutura; a <strong>árvore BFS</strong> mostra a propagação</li>
+        <li>O <strong>PageRank</strong> identifica influenciadores de forma mais refinada que a simples contagem de seguidores</li>
+        <li>O <strong>BFS</strong> simula como conteúdo se difunde na rede em camadas sucessivas</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    Trabalho de Modelagem Computacional em Grafos — Faculdades Integradas de Bauru<br>
+    Arquivo gerado para acompanhar <code>rede_social.py</code>
+  </footer>
+
+</body>
+</html>
